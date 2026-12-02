@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+
+# Environment / secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# Uploads and runtime data
+uploads/
+backend/uploads/
+printer-agent/temp/
+backend/logs/
+*.log
+
+# Local Postgres / tools bundles
+tools/pgdata/
+tools/pgsql/
+tools/
+
+# Database files
+*.db
+*.db-journal
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+.vite/
+coverage/
+
+# Editor / local
+.idea/
+.vscode/
+*.swp
+*.swo
