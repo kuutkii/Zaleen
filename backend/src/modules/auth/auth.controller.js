@@ -36,6 +36,35 @@ const logout = (req, res) => {
   res.status(200).json({ success: true, message: 'Logged out successfully' });
 };
 
+const isDevAuthAllowed = () =>
+  process.env.NODE_ENV === 'development' || process.env.DEV_SKIP_AUTH === 'true';
+
+/**
+ * POST /api/auth/dev-login
+ * Local/dev only — passwordless token for admin@printgo.in.
+ * Gated by NODE_ENV=development or DEV_SKIP_AUTH=true.
+ */
+const devLogin = async (req, res, next) => {
+  try {
+    if (!isDevAuthAllowed()) {
+      return next(new AppError('Dev login is disabled', 403));
+    }
+    const email = (req.body && req.body.email) || 'admin@printgo.in';
+    const { user, token } = await authService.devLogin(email);
+
+    res.cookie('jwt', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 90 * 24 * 60 * 60 * 1000
+    });
+
+    user.password = undefined;
+    res.status(200).json({ success: true, token, user });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const getMe = async (req, res, next) => {
   try {
     const user = await authService.getMe(req.user.id);
@@ -176,6 +205,7 @@ module.exports = {
   login,
   logout,
   getMe,
+  devLogin,
   createSession,
   joinSession
 };

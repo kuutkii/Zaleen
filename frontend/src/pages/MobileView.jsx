@@ -236,14 +236,14 @@ const MobileView = () => {
       ? calculateCustomPages(settings.customRange, totalPages)
       : totalPages;
 
-    // Local stand: display ₹0 to match server free-print pricing
+    // Client-side estimate (server pricing.service.js is authoritative)
     let calc = 0;
     if (settings.color === 'color') {
-      calc = pagesToPrint * settings.copies * 0;
+      calc = pagesToPrint * settings.copies * 10;
     } else if (settings.duplex === 'double') {
-      calc = Math.ceil(pagesToPrint / 2) * settings.copies * 0;
+      calc = Math.ceil(pagesToPrint / 2) * settings.copies * 3;
     } else {
-      calc = pagesToPrint * settings.copies * 0;
+      calc = pagesToPrint * settings.copies * 2;
     }
 
     if (settings.pagesToPrint !== pagesToPrint)

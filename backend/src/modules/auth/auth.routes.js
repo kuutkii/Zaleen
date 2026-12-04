@@ -6,6 +6,7 @@ const { validate } = require('../../middlewares/validate');
 const { loginSchema, sessionSchema } = require('../../utils/schemas');
 
 router.post('/login', validate(loginSchema), authController.login);
+router.post('/dev-login', authController.devLogin); // NODE_ENV=development or DEV_SKIP_AUTH=true only
 router.post('/logout', authController.logout);
 router.get('/me', protect, authController.getMe);
 

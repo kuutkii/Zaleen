@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { ОбновитьCw, Download } from 'lucide-react';
+import { RefreshCw, Download } from 'lucide-react';
 import { io } from 'socket.io-client';
 import { AdminLogin } from '../components/admin/AdminLogin';
 import { DashboardStats } from '../components/admin/DashboardStats';
@@ -44,27 +44,48 @@ const AdminDashboard = () => {
     }
   };
 
+  const applyAuthSuccess = (response) => {
+    if (!response.data.success) return;
+    localStorage.setItem('adminToken', response.data.token);
+    axios.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
+    setIsAuthenticated(true);
+    setUserRole(response.data.user.role);
+
+    if (response.data.user.role === 'SUPERADMIN' || response.data.user.role === 'FRANCHISEE') {
+      fetchJobs();
+      fetchMachines();
+    }
+  };
+
   const handleLogin = async (email, password) => {
     setAuthError('');
     try {
       const response = await axios.post(`${API_URL}/api/auth/login`, { email, password });
-      if (response.data.success) {
-        localStorage.setItem('adminToken', response.data.token);
-        axios.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
-        setIsAuthenticated(true);
-        setUserRole(response.data.user.role);
-        
-        if (response.data.user.role === 'SUPERADMIN' || response.data.user.role === 'FRANCHISEE') {
-          fetchJobs();
-          fetchMachines();
-        }
-      }
+      applyAuthSuccess(response);
     } catch (err) {
       const data = err.response?.data;
       const msg =
         (typeof data?.message === 'string' && data.message) ||
         (typeof data?.error === 'string' && data.error) ||
         'Ошибка входа';
+      setAuthError(msg);
+    }
+  };
+
+  /** Local Vite / VITE_DEV_SKIP_AUTH — passwordless admin via /api/auth/dev-login */
+  const handleDevLogin = async () => {
+    setAuthError('');
+    try {
+      const response = await axios.post(`${API_URL}/api/auth/dev-login`, {
+        email: 'admin@printgo.in'
+      });
+      applyAuthSuccess(response);
+    } catch (err) {
+      const data = err.response?.data;
+      const msg =
+        (typeof data?.message === 'string' && data.message) ||
+        (typeof data?.error === 'string' && data.error) ||
+        'Dev-вход недоступен';
       setAuthError(msg);
     }
   };
@@ -146,7 +167,13 @@ const AdminDashboard = () => {
   };
 
   if (!isAuthenticated) {
-    return <AdminLogin onLogin={handleLogin} authError={authError} />;
+    return (
+      <AdminLogin
+        onLogin={handleLogin}
+        onDevLogin={handleDevLogin}
+        authError={authError}
+      />
+    );
   }
 
   const queue = jobs.filter(j => j.status === 'WAITING' || j.status === 'PRINTING');

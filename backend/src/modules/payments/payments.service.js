@@ -31,8 +31,8 @@ const createOrder = async (jobId, options = {}) => {
     throw new AppError('Job is not pending payment', 400);
   }
 
-  // ₹0 jobs: mark paid without Cashfree
-  if (job.cost === 0 && process.env.ALLOW_FREE_PRINTS !== 'false') {
+  // ₹0 jobs: mark paid without Cashfree (opt-in via ALLOW_FREE_PRINTS=true only)
+  if (job.cost === 0 && process.env.ALLOW_FREE_PRINTS === 'true') {
     const payment = await prisma.payment.create({
       data: { amount: 0, type: 'PRINT_JOB', status: 'SUCCESS', gatewayOrderId: `free_${job.shortId}` }
     });

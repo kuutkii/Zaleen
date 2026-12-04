@@ -81,8 +81,8 @@ const createJob = async (jobData) => {
   
   logger.info(`Job created with shortId ${newJob.shortId}, server-calculated cost: ₹${cost}`);
 
-  // Local test mode: ₹0 jobs skip Cashfree and go straight to the printer queue
-  const freePrintsAllowed = process.env.ALLOW_FREE_PRINTS !== 'false';
+  // Opt-in only: set ALLOW_FREE_PRINTS=true to skip Cashfree for ₹0 jobs (off in production).
+  const freePrintsAllowed = process.env.ALLOW_FREE_PRINTS === 'true';
   if (cost === 0 && freePrintsAllowed) {
     newJob = await prisma.printJob.update({
       where: { id: newJob.id },

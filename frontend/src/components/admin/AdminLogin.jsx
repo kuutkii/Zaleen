@@ -3,7 +3,10 @@ import { Lock } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 
-export const AdminLogin = ({ onLogin, authError }) => {
+const showDevLogin =
+  import.meta.env.DEV === true || import.meta.env.VITE_DEV_SKIP_AUTH === 'true';
+
+export const AdminLogin = ({ onLogin, onDevLogin, authError }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -39,6 +42,16 @@ export const AdminLogin = ({ onLogin, authError }) => {
             </p>
           )}
           <Button type="submit" className="w-full">Войти</Button>
+          {showDevLogin && onDevLogin && (
+            <Button
+              type="button"
+              className="w-full"
+              onClick={onDevLogin}
+              style={{ background: 'var(--success-50)', color: 'var(--success-700)' }}
+            >
+              Войти без пароля (dev)
+            </Button>
+          )}
         </form>
       </Card>
     </div>

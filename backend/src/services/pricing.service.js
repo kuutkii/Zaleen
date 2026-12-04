@@ -11,12 +11,10 @@
  *   Color:             ₹10 per side
  */
 
-// Local/dev stand: all rates 0 so Cashfree can be skipped (see jobs.service free-print path).
-// Restore production rates: BW 2 / duplex 3 / color 10 and Math.max(1, ...) below.
 const RATES = {
-  BW_SINGLE_PER_SIDE: 0,
-  BW_DUPLEX_PER_SHEET: 0,
-  COLOR_PER_SIDE: 0,
+  BW_SINGLE_PER_SIDE: 2,
+  BW_DUPLEX_PER_SHEET: 3,
+  COLOR_PER_SIDE: 10,
 };
 
 /**
@@ -77,8 +75,15 @@ const calculatePrice = (settings, document) => {
     cost = pagesToPrint * copies * RATES.BW_SINGLE_PER_SIDE;
   }
 
-  // Local stand allows ₹0 (no Cashfree). Production should use Math.max(1, ...).
-  cost = Math.max(0, Math.round(cost));
+  cost = Math.round(cost);
+
+  // Free prints only when explicitly enabled (never the production default).
+  if (process.env.ALLOW_FREE_PRINTS === 'true') {
+    return { cost: 0, pagesToPrint };
+  }
+
+  // Production / default: never charge ₹0.
+  cost = Math.max(1, cost);
 
   return { cost, pagesToPrint };
 };

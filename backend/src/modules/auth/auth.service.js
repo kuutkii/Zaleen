@@ -41,7 +41,21 @@ const getMe = async (userId) => {
   return user;
 };
 
+/** Local/dev only: issue token for seeded admin without password. */
+const devLogin = async (email = 'admin@printgo.in') => {
+  const user = await prisma.user.findUnique({
+    where: { email },
+    include: { company: true }
+  });
+  if (!user) {
+    throw new AppError(`Dev admin not found: ${email}`, 404);
+  }
+  const token = signToken(user.id);
+  return { user, token };
+};
+
 module.exports = {
   login,
-  getMe
+  getMe,
+  devLogin
 };
